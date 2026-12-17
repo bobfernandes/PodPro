@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gabarito Extraoficial PodPrô</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Poppins,sans-serif;background:#FFF6E5;color:#1E1B2E}
+.top{background:#1E1B2E;color:#fff;padding:26px 20px 30px;text-align:center;position:relative;overflow:hidden}
+.top:before,.top:after{content:"";position:absolute;border-radius:50%}
+.top:before{width:220px;height:220px;background:#E91E8C55;left:-70px;top:-90px}
+.top:after{width:160px;height:160px;background:#7B5CD655;right:-50px;bottom:-70px}
+.k{color:#F5B800;font-weight:700;font-size:12px;letter-spacing:2px;position:relative}
+h1{margin:6px 0 4px;font-size:26px;position:relative}.top p{margin:0;opacity:.85;font-size:14px;position:relative}
+.wrap{max-width:680px;margin:-16px auto 30px;padding:0 14px;position:relative}
+.card{background:#fff;border-radius:18px;padding:22px;box-shadow:0 6px 24px #1e1b2e14;margin-bottom:14px}
+.steps{display:flex;gap:6px;margin-bottom:14px}.steps span{flex:1;height:6px;border-radius:9px;background:#eee}.steps span.on{background:linear-gradient(90deg,#E91E8C,#F5B800)}
+label{font-size:13px;font-weight:600;display:block;margin:12px 0 4px}
+input,select{width:100%;padding:12px;border:1.5px solid #e6dccb;border-radius:12px;font:inherit;font-size:15px;background:#fffdf8}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:15px;font:inherit;font-weight:700;font-size:16px;cursor:pointer;margin-top:16px;background:#E91E8C;color:#fff}
+.btn.y{background:#F5B800;color:#1E1B2E}.btn.g{background:#fff;color:#1E1B2E;border:1.5px solid #1E1B2E}.btn:disabled{opacity:.55}
+.chk{display:flex;gap:8px;font-size:12px;color:#5A566B;margin-top:12px;align-items:flex-start}.chk input{width:auto;margin-top:3px}
+.drop{display:block;border:2.5px dashed #E91E8C;border-radius:16px;padding:24px 14px;text-align:center;cursor:pointer;background:#fff0f8}
+.drop b{font-size:17px}.drop small{display:block;color:#5A566B;margin-top:4px}
+.tips{background:#FFF6E5;border-radius:12px;padding:12px 14px;font-size:13px;margin-top:12px}.tips ul{margin:4px 0;padding-left:18px}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.thumbs div{position:relative}.thumbs img{width:78px;height:100px;object-fit:cover;border-radius:8px;border:2px solid #eee}
+.thumbs div.ok img{border-color:#14A39A}.thumbs div.er img{border-color:#C0392B}.thumbs div.run img{border-color:#F5B800}
+.thumbs span{position:absolute;top:2px;right:4px;font-size:14px}
+.err{background:#fde8e8;color:#C0392B;padding:12px;border-radius:12px;font-size:14px;margin-top:12px;display:none}
+.bar{height:10px;background:#eee;border-radius:9px;overflow:hidden;margin:14px 0 6px}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#E91E8C,#F5B800);transition:width .3s}
+table{width:100%;border-collapse:collapse;font-size:13px}th{background:#1E1B2E;color:#fff;padding:8px;text-align:left}td{padding:7px 8px;border-bottom:1px solid #f0e6d6;vertical-align:middle}
+td select{padding:6px;font-size:14px;width:64px}.low{color:#C0392B;font-weight:700}.med{color:#b88a00;font-weight:600}.hi{color:#14A39A;font-weight:600}
+.score{text-align:center;padding:10px 0}.score b{font-size:56px;display:block;line-height:1}.score small{color:#5A566B}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:700}
+.hide{display:none}h3{font-size:15px;margin:14px 0 6px;color:#E91E8C}
+.cta{background:#1E1B2E;color:#fff;border-radius:18px;padding:20px;text-align:center}.cta a{color:#F5B800;font-weight:700}
+.foot{text-align:center;font-size:12px;color:#5A566B;margin-top:14px}
+.aviso{font-size:12px;color:#5A566B;background:#f6f2ff;border-radius:12px;padding:10px 12px;margin-top:12px}
+</style></head><body>
+<div class="top"><div class="k">PODPRÔ · GRATUITO · QUALQUER CONCURSO</div><h1>Gabarito Extraoficial</h1><p>Fotografe o caderno de prova e veja sua nota estimada antes do gabarito oficial.</p></div>
+<div class="wrap">
+
+<div class="card" id="s1">
+ <div class="steps"><span class="on"></span><span></span><span></span></div>
+ <b>1. Cadastro rápido</b>
+ <label>Seu nome</label><input id="nome" autocomplete="name">
+ <label>E-mail ou WhatsApp</label><input id="contato" placeholder="seu@email.com ou (16) 99999-9999">
+ <label>Concurso e cargo</label><input id="concurso" placeholder="Ex.: Professor I, São Carlos/SP">
+ <div class="chk"><input type="checkbox" id="ok"><span>Aceito receber conteúdos da Aya Pedagogia por e-mail ou WhatsApp (inclusive o aviso quando sair o gabarito oficial). Sei que o resultado é uma estimativa feita por IA.</span></div>
+ <button class="btn" id="b1">Entrar</button><div class="err" id="e1"></div>
+</div>
+
+<div class="card hide" id="s2">
+ <div class="steps"><span class="on"></span><span class="on"></span><span></span></div>
+ <b>2. Fotografe o caderno</b>
+ <label>Concurso e cargo</label><input id="concurso2" placeholder="Ex.: Professor I, São Carlos/SP">
+ <label class="drop" for="fotos"><b>📷 Adicionar fotos das páginas</b><small>Uma foto por página. Pode enviar várias de uma vez.</small></label>
+ <input type="file" id="fotos" accept="image/*" multiple class="hide">
+ <div class="tips"><b>Para a IA acertar mais:</b><ul>
+  <li>Foto de cima, bem iluminada, sem sombra e sem cortar as alternativas.</li>
+  <li>Uma página por foto, com o texto nítido (dê zoom e confira antes).</li>
+  <li>Suas marcações (X ou círculo) bem visíveis. Na próxima tela você confere e corrige.</li>
+ </ul></div>
+ <div class="thumbs" id="th"></div>
+ <div class="hide" id="prog"><div class="bar"><i id="bar"></i></div><div class="foot" id="ptx"></div></div>
+ <button class="btn" id="b2" disabled>Analisar caderno</button><div class="err" id="e2"></div>
+</div>
+
+<div class="card hide" id="s3">
+ <div class="steps"><span class="on"></span><span class="on"></span><span class="on"></span></div>
+ <b>3. Confira suas respostas</b>
+ <p style="font-size:13px;color:#5A566B;margin:6px 0 10px">A coluna <b>Sua</b> veio da leitura das suas marcações. Corrija o que estiver errado ou em branco antes de calcular.</p>
+ <div style="overflow-x:auto"><table><thead><tr><th>Nº</th><th>Matéria</th><th>Sua</th><th>IA</th><th>Confiança</th></tr></thead><tbody id="tb"></tbody></table></div>
+ <button class="btn" id="b3">Calcular minha nota estimada</button>
+ <button class="btn g" id="mais">Adicionar mais fotos</button>
+</div>
+
+<div class="hide" id="s4">
+ <div class="card">
+  <div class="score"><small>Acertos estimados</small><b id="nota"></b><small id="pct"></small></div>
+  <div id="pm"></div>
+  <h3>Questões para ficar de olho</h3><div id="olho" style="font-size:14px"></div>
+  <div class="aviso">Estimativa feita por IA a partir das fotos. Pode haver erros, principalmente em Português, Matemática e questões com texto-base. Use como termômetro e confira com o gabarito oficial.</div>
+  <button class="btn y" onclick="window.open('https://www.institutoaya.com/central-de-recursos-podpr%C3%B4','_blank')">Saiu o gabarito? Veja se cabe recurso</button>
+  <button class="btn g" id="rev">Voltar e revisar respostas</button>
+ </div>
+ <div class="cta"><b>Vamos para a próxima aprovação?</b><br><small>Trilhas de estudo por edital, aulas e simulados comentados.</small><br><br><a href="https://www.institutoaya.com" target="_blank">Conheça as Trilhas PodPrô</a> · <a href="https://www.instagram.com/institutoaya" target="_blank">@institutoaya</a></div>
+</div>
+
+<div class="foot">Criado por Ma. Marlene Britto · Aya Pedagogia · institutoaya.com<br>As fotos são analisadas e descartadas, nada fica guardado.</div>
+</div>
+<script>
+var API='https://project-lfk7g.vercel.app/api/recurso';
+var Q={},fotos=[];
+function g(i){return document.getElementById(i)}
+function sv(k,v){try{localStorage.setItem(k,v)}catch(e){}}function ld(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function show(id){['s1','s2','s3','s4'].forEach(function(x){g(x).classList.toggle('hide',x!==id)});window.scrollTo(0,0)}
+function err(id,m){var e=g(id);e.textContent=m;e.style.display=m?'block':'none'}
+async function post(b){var r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});var j=await r.json().catch(function(){return{}});if(!r.ok){var e=new Error(j.error||'Algo deu errado. Tente de novo.');e.st=r.status;throw e}return j}
+if(ld('pp_rec_id')){show('s2');g('concurso2').value=ld('pp_conc')||''}
+g('b1').onclick=async function(){err('e1','');var n=g('nome').value.trim(),c=g('contato').value.trim();
+ if(!n||!c)return err('e1','Preencha nome e e-mail ou WhatsApp.');
+ if(!/@/.test(c)&&c.replace(/\D/g,'').length<10)return err('e1','Digite um e-mail válido ou o WhatsApp com DDD.');
+ if(!g('ok').checked)return err('e1','Marque a caixa de aceite para continuar.');
+ this.disabled=true;this.textContent='Entrando...';
+ try{var j=await post({acao:'lead',origem:'gabarito',nome:n,contato:c,concurso:g('concurso').value.trim(),consent:true});sv('pp_rec_id',j.id);sv('pp_conc',g('concurso').value.trim());g('concurso2').value=g('concurso').value.trim();show('s2')}catch(e){err('e1',e.message)}
+ this.disabled=false;this.textContent='Entrar'};
+function reduz(f){return new Promise(function(ok){var rd=new FileReader();rd.onload=function(){var im=new Image();im.onload=function(){var M=1800,s=Math.min(1,M/Math.max(im.width,im.height));var c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.82))};im.src=rd.result};rd.readAsDataURL(f)})}
+g('fotos').onchange=async function(){var fs=[].slice.call(this.files);for(var i=0;i<fs.length;i++){var d=await reduz(fs[i]);var div=document.createElement('div');div.innerHTML='<img src="'+d+'"><span></span>';g('th').appendChild(div);fotos.push({d:d,el:div,st:'novo'})}this.value='';g('b2').disabled=!fotos.some(function(f){return f.st!=='ok'})};
+function junta(q){(q||[]).forEach(function(x){if(!x||!x.numero)return;var r=(x.resposta||'').trim().toUpperCase().slice(0,1),m=(x.marcada||'').trim().toUpperCase().slice(0,1);var rank={alta:3,media:2,baixa:1};var old=Q[x.numero];if(!old||rank[x.confianca]>rank[old.confianca])Q[x.numero]={n:x.numero,mat:x.materia||'',tema:x.tema||'',ia:r,sua:m||(old&&old.sua)||'',confianca:x.confianca||'baixa',obs:x.obs||''};else if(!old.sua&&m)old.sua=m})}
+g('b2').onclick=async function(){err('e2','');var pend=fotos.filter(function(f){return f.st!=='ok'});if(!pend.length)return;
+ sv('pp_conc',g('concurso2').value.trim());this.disabled=true;g('prog').classList.remove('hide');var feitas=0,falhas=0;
+ for(var i=0;i<pend.length;i++){var f=pend[i];f.el.className='run';f.el.querySelector('span').textContent='⏳';g('ptx').textContent='Analisando página '+(i+1)+' de '+pend.length+'...';
+  try{var j=await post({acao:'caderno',id:ld('pp_rec_id'),imagem:f.d.split(',')[1],mime:'image/jpeg',concurso:g('concurso2').value.trim()});junta(j.questoes);f.st='ok';f.el.className='ok';f.el.querySelector('span').textContent='✅';feitas++}
+  catch(e){f.st='er';f.el.className='er';f.el.querySelector('span').textContent='⚠️';falhas++;err('e2',e.message);if(e.st===401){try{localStorage.removeItem('pp_rec_id')}catch(x){}show('s1');return}if(e.st===429)break}
+  g('bar').style.width=Math.round((i+1)/pend.length*100)+'%'}
+ g('ptx').textContent=feitas+' página(s) lida(s)'+(falhas?', '+falhas+' com problema (toque em Analisar de novo para tentar)':'');
+ this.disabled=!fotos.some(function(f){return f.st!=='ok'});
+ if(Object.keys(Q).length)tabela()};
+function tabela(){var tb=g('tb');tb.innerHTML='';Object.keys(Q).map(Number).sort(function(a,b){return a-b}).forEach(function(n){var q=Q[n];var tr=document.createElement('tr');var opts=['','A','B','C','D','E'].map(function(l){return '<option'+(q.sua===l?' selected':'')+'>'+l+'</option>'}).join('');var cls=q.confianca==='alta'?'hi':q.confianca==='media'?'med':'low';
+ tr.innerHTML='<td><b>'+n+'</b></td><td>'+esc(q.mat)+'</td><td><select data-n="'+n+'">'+opts+'</select></td><td><b>'+esc(q.ia)+'</b></td><td class="'+cls+'">'+q.confianca+'</td>';tb.appendChild(tr)});
+ [].forEach.call(tb.querySelectorAll('select'),function(s){s.onchange=function(){Q[this.dataset.n].sua=this.value}});show('s3')}
+function esc(t){return String(t||'').replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+g('mais').onclick=function(){show('s2')};g('rev').onclick=function(){tabela()};
+g('b3').onclick=function(){var ks=Object.keys(Q),ac=0,resp=0,pm={},olho=[];ks.forEach(function(k){var q=Q[k];var m=q.mat||'Outras';pm[m]=pm[m]||{t:0,a:0};pm[m].t++;if(q.sua){resp++}var a=q.sua&&q.sua===q.ia;if(a){ac++;pm[m].a++}
+  if(q.confianca==='baixa'||q.obs||(!a&&q.sua&&q.confianca!=='alta'))olho.push(q)});
+ g('nota').textContent=ac+' de '+ks.length;g('pct').textContent=Math.round(ac/Math.max(1,ks.length)*100)+'% das questões lidas'+(resp<ks.length?' · '+(ks.length-resp)+' sem sua resposta':'');
+ g('pm').innerHTML='<h3>Por matéria</h3>'+Object.keys(pm).map(function(m){return '<div style="display:flex;justify-content:space-between;font-size:14px;padding:4px 0;border-bottom:1px solid #f0e6d6"><span>'+esc(m)+'</span><b>'+pm[m].a+'/'+pm[m].t+'</b></div>'}).join('');
+ g('olho').innerHTML=olho.length?olho.sort(function(a,b){return a.n-b.n}).map(function(q){return '<div style="padding:6px 0;border-bottom:1px solid #f0e6d6"><b>Questão '+q.n+'</b> · '+esc(q.tema)+'<br><small>Sua: '+(q.sua||'-')+' · IA: '+q.ia+' · confiança '+q.confianca+(q.obs?' · '+esc(q.obs):'')+'</small></div>'}).join(''):'<small>Nenhuma questão duvidosa. 🎉</small>';
+ show('s4')};
+</script></body></html>
