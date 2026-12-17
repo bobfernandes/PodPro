@@ -1,4 +1,4 @@
-// Central de Recursos PodPrô: cadastro de lead + análise de questão por foto (Gemini)
+// Central de Recursos PodPrô: cadastro de lead (Wix CMS) + análise de questão por foto (Gemini)
 // Leads gravados na coleção LeadsRecursos do site Wix (institutoaya.com)
 const WIX_SITE = process.env.WIX_SITE_ID || '7c56e863-c389-46ab-9ec7-d0322c4588ea';
 const COL = 'LeadsRecursos';
