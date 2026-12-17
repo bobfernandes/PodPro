@@ -90,7 +90,7 @@ FUNDAMENTAÇÃO: 2 a 4 parágrafos curtos, com argumentação lógica que mostre
 REFERÊNCIAS: 1 a 3 referências em formato ABNT simples.
 Regras de fonte: prefira legislação (Constituição Federal, LDB 9.394/1996, ECA, BNCC, DCNEI, LBI) e documentos oficiais citando artigo; cite livro só quando tiver certeza absoluta do autor e do título exato; nunca invente página, edição ou citação literal. Revise a ortografia. Respeite o limite de caracteres se informado. Escreva com suas próprias palavras, sem copiar trechos longos da prova ou de livros.
 5. Dê até 3 dicas curtas de envio.
-Nunca use travessão (—). Responda somente no JSON pedido.`;
+O motivo deve ser coerente com o veredito (não diga que cabe e depois que não se justifica). Nunca use travessão (—). Responda somente no JSON pedido.`;
 
   const body = {
     contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: mime || 'image/jpeg', data: imagem } }] }],
@@ -104,7 +104,7 @@ Nunca use travessão (—). Responda somente no JSON pedido.`;
           questao: { type: 'STRING' },
           alternativa_correta: { type: 'STRING' },
           veredito: { type: 'STRING', enum: ['cabe', 'talvez', 'nao_cabe'] },
-          motivo: { type: 'STRING' },
+          motivo: { type: 'STRING', description: 'No máximo 3 frases, coerente com o veredito.' },
           tipo_pedido: { type: 'STRING' },
           recurso: { type: 'STRING' },
           dicas: { type: 'ARRAY', items: { type: 'STRING' } }
@@ -114,7 +114,7 @@ Nunca use travessão (—). Responda somente no JSON pedido.`;
     }
   };
 
-  const MODELOS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-flash-lite-latest', 'gemini-3.6-flash'];
+  const MODELOS = ['gemini-3.5-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
   const inicio = Date.now();
   let out = null, det = '';
   for (const m of MODELOS) {
@@ -126,7 +126,7 @@ Nunca use travessão (—). Responda somente no JSON pedido.`;
       r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
         method: 'POST', signal: ctl.signal,
         headers: { 'Content-Type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
-        body: JSON.stringify(body)
+        body: JSON.stringify(m.includes('lite') ? body : Object.assign({}, body, { generationConfig: Object.assign({}, body.generationConfig, { thinkingConfig: { thinkingLevel: 'low' } }) }))
       });
     } catch (e) { clearTimeout(tm); det = String(e); console.error('gemini', m, det); continue; }
     if (!r.ok) {
