@@ -105,24 +105,30 @@ Nunca use travessão (—). Responda somente no JSON pedido.`;
     }
   };
 
-  const MODELOS = [MODELO, 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3.7-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-flash-lite-latest'];
+  const MODELOS = ['gemini-3.5-flash-lite', 'gemini-3.6-flash', MODELO, 'gemini-3.1-flash-lite', 'gemini-flash-lite-latest'];
+  const inicio = Date.now();
   let out = null, det = '';
   for (const m of MODELOS) {
+    if (Date.now() - inicio > 45000) break;
     let r;
+    const ctl = new AbortController();
+    const tm = setTimeout(() => ctl.abort(), 25000);
     try {
       r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
-        method: 'POST',
+        method: 'POST', signal: ctl.signal,
         headers: { 'Content-Type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
         body: JSON.stringify(body)
       });
-    } catch (e) { det = String(e); continue; }
+    } catch (e) { clearTimeout(tm); det = String(e); console.error('gemini', m, det); continue; }
     if (!r.ok) {
+      clearTimeout(tm);
       det = r.status + ' ' + (await r.text()).slice(0, 200);
       console.error('gemini', m, det);
       if (![400, 403, 404, 429, 500, 503].includes(r.status)) break;
       continue;
     }
-    const j = await r.json();
+    const j = await r.json().catch(() => ({}));
+    clearTimeout(tm);
     const cand = j?.candidates?.[0];
     const txt = (cand?.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join('');
     try {
@@ -144,7 +150,7 @@ Nunca use travessão (—). Responda somente no JSON pedido.`;
   return res.status(200).json(out);
 }
 
-module.exports = async (req, res) => {
+const handler = async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
@@ -155,3 +161,6 @@ module.exports = async (req, res) => {
   if (acao === 'analisar') return analisar(req, res);
   return res.status(400).json({ error: 'Ação inválida' });
 };
+
+module.exports = handler;
+module.exports.config = { maxDuration: 60 };
