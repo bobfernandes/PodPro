@@ -115,7 +115,11 @@ Nunca use travessão (—). Responda somente no JSON pedido.`;
     return res.status(502).json({ error: 'A IA não respondeu. Tente de novo em instantes.' });
   }
   if (r.status === 429) return res.status(503).json({ error: 'Muita gente usando agora. Tente de novo mais tarde.' });
-  if (!r.ok) return res.status(502).json({ error: 'A IA não conseguiu ler a questão. Tente outra foto.' });
+  if (!r.ok) {
+    const det = (await r.text()).slice(0, 300);
+    console.error('gemini', r.status, det);
+    return res.status(502).json({ error: 'A IA não conseguiu ler a questão. Tente outra foto.', detalhe: r.status + ' ' + det.replace(/AIza[\w-]+/g, '') });
+  }
   const j = await r.json();
   const txt = j?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
   let out;
