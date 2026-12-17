@@ -38,7 +38,7 @@ function hoje() {
 }
 
 async function lead(req, res) {
-  const { nome, contato, concurso, consent } = req.body || {};
+  const { nome, contato, concurso, consent, origem } = req.body || {};
   if (!nome || !contato || !consent)
     return res.status(400).json({ error: 'Preencha nome, e-mail ou WhatsApp e aceite o aviso.' });
   const c = String(contato).trim().toLowerCase().slice(0, 120);
@@ -48,7 +48,8 @@ async function lead(req, res) {
     const it = await salvar(ex && ex.id, Object.assign({}, d, {
       title: String(nome).slice(0, 120), contato: c,
       concurso: String(concurso || d.concurso || '').slice(0, 160), consent: true,
-      usosDia: d.usosDia || 0, totalUsos: d.totalUsos || 0, dia: d.dia || ''
+      usosDia: d.usosDia || 0, totalUsos: d.totalUsos || 0, dia: d.dia || '',
+      origem: Array.from(new Set(String((d.origem || '') + ',' + (origem || 'recursos')).split(',').filter(Boolean))).join(',')
     }));
     return res.status(200).json({ ok: true, id: it.id });
   } catch (e) {
@@ -159,6 +160,68 @@ O motivo deve ser coerente com o veredito (não diga que cabe e depois que não 
   return res.status(200).json(out);
 }
 
+
+async function gemini(parts, schema, maxMs) {
+  const MODELOS = ['gemini-3.5-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
+  const inicio = Date.now();
+  let det = '';
+  for (const m of MODELOS) {
+    if (Date.now() - inicio > (maxMs || 40000)) break;
+    const ctl = new AbortController();
+    const tm = setTimeout(() => ctl.abort(), 30000);
+    const gc = { temperature: 0.2, maxOutputTokens: 8192, responseMimeType: 'application/json', responseSchema: schema };
+    if (!m.includes('lite')) gc.thinkingConfig = { thinkingLevel: 'low' };
+    let r;
+    try {
+      r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
+        method: 'POST', signal: ctl.signal,
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
+        body: JSON.stringify({ contents: [{ parts }], generationConfig: gc })
+      });
+    } catch (e) { clearTimeout(tm); det = String(e); console.error('gemini', m, det); continue; }
+    if (!r.ok) { clearTimeout(tm); det = r.status + ' ' + (await r.text()).slice(0, 200); console.error('gemini', m, det); continue; }
+    const j = await r.json().catch(() => ({}));
+    clearTimeout(tm);
+    const cand = j?.candidates?.[0];
+    const txt = (cand?.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join('');
+    try { const a = txt.indexOf('{'), b = txt.lastIndexOf('}'); return { ok: JSON.parse(txt.slice(a, b + 1)) }; }
+    catch (e) { det = 'parse ' + (cand?.finishReason || ''); console.error('parse', m, det); }
+  }
+  return { erro: /429|503/.test(det) ? 'cheio' : 'falha' };
+}
+
+const LIMITE_FOTOS = 15;
+async function caderno(req, res) {
+  const { id, imagem, mime, concurso } = req.body || {};
+  if (!id || !imagem) return res.status(400).json({ error: 'Envie a foto da página.' });
+  let l;
+  try { l = await buscar({ _id: String(id) }); } catch (e) { return res.status(500).json({ error: 'Erro ao verificar o cadastro.' }); }
+  if (!l) return res.status(401).json({ error: 'Faça o cadastro rápido para usar.' });
+  const d = hoje();
+  const fotos = l.data.cadDia === d ? l.data.cadFotos || 0 : 0;
+  if (fotos >= LIMITE_FOTOS) return res.status(429).json({ error: `Você já enviou ${LIMITE_FOTOS} fotos hoje. Volte amanhã!` });
+
+  const prompt = `Esta é a foto de uma página de caderno de prova de concurso público brasileiro${concurso ? ' (' + String(concurso).slice(0, 120) + ')' : ''}.
+Para CADA questão de múltipla escolha completamente visível na foto:
+- numero: o número da questão (inteiro);
+- materia: a disciplina provável (ex.: Língua Portuguesa, Matemática, Conhecimentos Pedagógicos, Legislação, Informática, Conhecimentos Gerais);
+- tema: tema em até 8 palavras, com suas palavras;
+- resposta: a letra da alternativa correta que você calcula, resolvendo a questão com cuidado (em Matemática, faça a conta);
+- confianca: "alta", "media" ou "baixa" (baixa se a foto estiver ilegível, se faltar texto-base, se houver duas plausíveis);
+- marcada: a letra que a candidata marcou à caneta/lápis no caderno (X, círculo, risco), ou "" se não houver marca visível;
+- obs: até 15 palavras, só se houver algo relevante (ex.: possível questão anulável, texto-base em outra página).
+Ignore questões cortadas pela metade. Não copie o texto da prova. Responda só no JSON.`;
+  const schema = { type: 'OBJECT', properties: { legivel: { type: 'BOOLEAN' }, questoes: { type: 'ARRAY', items: { type: 'OBJECT', properties: {
+    numero: { type: 'INTEGER' }, materia: { type: 'STRING' }, tema: { type: 'STRING' }, resposta: { type: 'STRING' },
+    confianca: { type: 'STRING', enum: ['alta', 'media', 'baixa'] }, marcada: { type: 'STRING' }, obs: { type: 'STRING' } },
+    required: ['numero', 'resposta', 'confianca'] } } }, required: ['questoes'] };
+  const g = await gemini([{ text: prompt }, { inline_data: { mime_type: mime || 'image/jpeg', data: imagem } }], schema, 40000);
+  if (!g.ok) return res.status(503).json({ error: g.erro === 'cheio' ? 'A IA está muito procurada agora. Tente esta foto de novo em 1 minuto.' : 'Não consegui ler esta foto. Tente outra mais nítida e bem iluminada.' });
+  try { await salvar(l.id, Object.assign({}, l.data, { cadDia: d, cadFotos: fotos + 1, cadTotal: (l.data.cadTotal || 0) + 1 })); } catch (e) { console.error(e); }
+  const out = g.ok; out.fotosRestantes = LIMITE_FOTOS - fotos - 1;
+  return res.status(200).json(out);
+}
+
 const handler = async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
@@ -168,6 +231,7 @@ const handler = async (req, res) => {
   const acao = (req.body || {}).acao;
   if (acao === 'lead') return lead(req, res);
   if (acao === 'analisar') return analisar(req, res);
+  if (acao === 'caderno') return caderno(req, res);
   return res.status(400).json({ error: 'Ação inválida' });
 };
 
