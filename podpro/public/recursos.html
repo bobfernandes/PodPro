@@ -56,6 +56,8 @@ h3{font-size:15px;margin:16px 0 6px;color:#E91E8C}
  <select id="banca"><option value="">Selecione (opcional)</option><option>INDEPAC</option><option>Vunesp</option><option>FGV</option><option>Cebraspe</option><option>FCC</option><option>Avança SP</option><option>Instituto Mais</option><option>IBFC</option><option>Consulplan</option><option>Outra</option></select>
  <div class="row"><div><label>Gabarito da banca</label><select id="gab"><option value="">Não sei</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option></select></div>
  <div><label>Eu marquei</label><select id="marcada"><option value="">-</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option></select></div></div>
+ <label>Por que você acha que cabe recurso? (opcional, mas ajuda muito)</label>
+ <textarea id="obs" rows="3" maxlength="1500" placeholder="Ex.: a alternativa C fala em termo destacado, mas nenhuma palavra está em negrito; ou: a B também está correta segundo o art. 29 da LDB."></textarea>
  <div class="mais" id="tg">+ Limite de caracteres do sistema (opcional)</div>
  <div class="hide" id="extra"><input id="lim" inputmode="numeric" placeholder="Ex.: 3000"></div>
  <button class="btn" id="b2" disabled>Analisar questão</button><div class="err" id="e2"></div>
@@ -98,7 +100,7 @@ g('b1').onclick=async function(){err('e1','');var n=g('nome').value.trim(),c=g('
 g('tg').onclick=function(){g('extra').classList.toggle('hide')};
 g('foto').onchange=function(){var f=this.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){var im=new Image();im.onload=function(){var M=1600,w=im.width,h=im.height,s=Math.min(1,M/Math.max(w,h));var c=document.createElement('canvas');c.width=w*s;c.height=h*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);var d=c.toDataURL('image/jpeg',.85);st.img=d.split(',')[1];g('prev').src=d;g('prev').style.display='block';g('b2').disabled=false};im.src=rd.result};rd.readAsDataURL(f)};
 g('b2').onclick=async function(){err('e2','');show('sl');
- try{var j=await post({acao:'analisar',id:ld('pp_rec_id'),imagem:st.img,mime:'image/jpeg',banca:g('banca').value,marcada:g('marcada').value,gabarito:g('gab').value,limite:g('lim').value});res(j)}
+ try{var j=await post({acao:'analisar',id:ld('pp_rec_id'),imagem:st.img,mime:'image/jpeg',banca:g('banca').value,marcada:g('marcada').value,gabarito:g('gab').value,limite:g('lim').value,obs:g('obs').value.trim()});res(j)}
  catch(e){show('s2');err('e2',e.message);if(/cadastro/.test(e.message)){try{localStorage.removeItem('pp_rec_id')}catch(x){}show('s1')}}};
 function res(j){var T={cabe:'✅ Cabe recurso',talvez:'🟡 Talvez caiba recurso',nao_cabe:'❌ Não cabe recurso'};
  g('ver').className='ver '+(j.veredito||'talvez');g('vt').textContent=T[j.veredito]||T.talvez;g('vm').textContent=j.motivo||'';
@@ -109,5 +111,5 @@ function res(j){var T={cabe:'✅ Cabe recurso',talvez:'🟡 Talvez caiba recurso
  g('rest').textContent=typeof j.restantes==='number'?('Análises restantes hoje: '+j.restantes):'';show('s3')}
 g('cp').onclick=function(){var t=g('rec').textContent,b=this;function ok(){b.textContent='Copiado! ✔';setTimeout(function(){b.textContent='Copiar recurso'},2000)}
  if(navigator.clipboard)navigator.clipboard.writeText(t).then(ok,fb);else fb();function fb(){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(e){}a.remove()}};
-g('nova').onclick=function(){st.img=null;g('prev').style.display='none';g('foto').value='';g('b2').disabled=true;show('s2')};
+g('nova').onclick=function(){st.img=null;g('obs').value='';g('prev').style.display='none';g('foto').value='';g('b2').disabled=true;show('s2')};
 </script></body></html>
