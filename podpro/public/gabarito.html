@@ -69,7 +69,10 @@ td select{padding:6px;font-size:14px;width:64px}.low{color:#C0392B;font-weight:7
  <b>3. Confira suas respostas</b>
  <p style="font-size:13px;color:#5A566B;margin:6px 0 10px">A coluna <b>Sua</b> veio da leitura das suas marcações. Corrija o que estiver errado ou em branco antes de calcular.</p>
  <div style="overflow-x:auto"><table><thead><tr><th>Nº</th><th>Matéria</th><th>Sua</th><th>IA</th><th>Confiança</th></tr></thead><tbody id="tb"></tbody></table></div>
- <button class="btn" id="b3">Calcular minha nota estimada</button>
+ <label>Já saiu o gabarito oficial ou preliminar? Cole aqui (opcional)</label>
+ <textarea id="gof" rows="2" placeholder="Ex.: 1-B 2-C 3-A 4-B ... ou BCAB..." style="width:100%;padding:12px;border:1.5px solid #e6dccb;border-radius:12px;font:inherit;font-size:15px;background:#fffdf8"></textarea>
+ <div style="font-size:12px;color:#5A566B;margin-top:4px">Com o gabarito da banca, a nota deixa de ser estimativa: comparamos com as respostas oficiais.</div>
+ <button class="btn" id="b3">Calcular minha nota</button>
  <button class="btn g" id="mais">Adicionar mais fotos</button>
 </div>
 
@@ -120,10 +123,11 @@ function tabela(){var tb=g('tb');tb.innerHTML='';Object.keys(Q).map(Number).sort
  [].forEach.call(tb.querySelectorAll('select'),function(s){s.onchange=function(){Q[this.dataset.n].sua=this.value}});show('s3')}
 function esc(t){return String(t||'').replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 g('mais').onclick=function(){show('s2')};g('rev').onclick=function(){tabela()};
-g('b3').onclick=function(){var ks=Object.keys(Q),ac=0,resp=0,pm={},olho=[];ks.forEach(function(k){var q=Q[k];var m=q.mat||'Outras';pm[m]=pm[m]||{t:0,a:0};pm[m].t++;if(q.sua){resp++}var a=q.sua&&q.sua===q.ia;if(a){ac++;pm[m].a++}
-  if(q.confianca==='baixa'||q.obs||(!a&&q.sua&&q.confianca!=='alta'))olho.push(q)});
- g('nota').textContent=ac+' de '+ks.length;g('pct').textContent=Math.round(ac/Math.max(1,ks.length)*100)+'% das questões lidas'+(resp<ks.length?' · '+(ks.length-resp)+' sem sua resposta':'');
+function lerGab(t){var o={};t=(t||'').toUpperCase();var m,re=/(\d+)\s*[-.:)=]?\s*([A-E])/g,ach=false;while((m=re.exec(t))){o[+m[1]]=m[2];ach=true}if(!ach){var l=t.replace(/[^A-E]/g,'');for(var i=0;i<l.length;i++)o[i+1]=l[i]}return o}
+g('b3').onclick=function(){var GO=lerGab(g('gof').value),oficial=Object.keys(GO).length>0;Object.keys(Q).forEach(function(k){Q[k].ref=GO[k]||Q[k].ia;Q[k].of=!!GO[k]});var ks=Object.keys(Q),ac=0,resp=0,pm={},olho=[];ks.forEach(function(k){var q=Q[k];var m=q.mat||'Outras';pm[m]=pm[m]||{t:0,a:0};pm[m].t++;if(q.sua){resp++}var a=q.sua&&q.sua===q.ref;if(a){ac++;pm[m].a++}
+  if(q.of?(q.ia&&q.ia!==q.ref):(q.confianca==='baixa'||q.obs||(!a&&q.sua&&q.confianca!=='alta')))olho.push(q)});
+ g('nota').textContent=ac+' de '+ks.length;document.querySelector('.score small').textContent=oficial?'Acertos pelo gabarito da banca':'Acertos estimados (IA)';g('pct').textContent=Math.round(ac/Math.max(1,ks.length)*100)+'% das questões lidas'+(resp<ks.length?' · '+(ks.length-resp)+' sem sua resposta':'');
  g('pm').innerHTML='<h3>Por matéria</h3>'+Object.keys(pm).map(function(m){return '<div style="display:flex;justify-content:space-between;font-size:14px;padding:4px 0;border-bottom:1px solid #f0e6d6"><span>'+esc(m)+'</span><b>'+pm[m].a+'/'+pm[m].t+'</b></div>'}).join('');
- g('olho').innerHTML=olho.length?olho.sort(function(a,b){return a.n-b.n}).map(function(q){return '<div style="padding:6px 0;border-bottom:1px solid #f0e6d6"><b>Questão '+q.n+'</b> · '+esc(q.tema)+'<br><small>Sua: '+(q.sua||'-')+' · IA: '+q.ia+' · confiança '+q.confianca+(q.obs?' · '+esc(q.obs):'')+'</small></div>'}).join(''):'<small>Nenhuma questão duvidosa. 🎉</small>';
+ g('olho').innerHTML=olho.length?olho.sort(function(a,b){return a.n-b.n}).map(function(q){return '<div style="padding:6px 0;border-bottom:1px solid #f0e6d6"><b>Questão '+q.n+'</b> · '+esc(q.tema)+'<br><small>Sua: '+(q.sua||'-')+(q.of?' · Banca: '+q.ref+' · IA: '+q.ia+' (divergência: possível recurso)':' · IA: '+q.ia+' · confiança '+q.confianca)+(q.obs?' · '+esc(q.obs):'')+'</small></div>'}).join(''):'<small>Nenhuma questão duvidosa. 🎉</small>';
  show('s4')};
 </script></body></html>
