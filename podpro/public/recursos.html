@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Central de Recursos PodPrô</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Poppins,sans-serif;background:#FFF6E5;color:#1E1B2E}
+.top{background:#1E1B2E;color:#fff;padding:26px 20px 30px;text-align:center;position:relative;overflow:hidden}
+.top:before,.top:after{content:"";position:absolute;border-radius:50%}
+.top:before{width:220px;height:220px;background:#E91E8C55;left:-70px;top:-90px}
+.top:after{width:160px;height:160px;background:#7B5CD655;right:-50px;bottom:-70px}
+.k{color:#F5B800;font-weight:700;font-size:12px;letter-spacing:2px;position:relative}
+h1{margin:6px 0 4px;font-size:26px;position:relative}.top p{margin:0;opacity:.85;font-size:14px;position:relative}
+.wrap{max-width:620px;margin:-16px auto 30px;padding:0 14px;position:relative}
+.card{background:#fff;border-radius:18px;padding:22px;box-shadow:0 6px 24px #1e1b2e14;margin-bottom:14px}
+.steps{display:flex;gap:6px;margin-bottom:14px}.steps span{flex:1;height:6px;border-radius:9px;background:#eee}.steps span.on{background:linear-gradient(90deg,#E91E8C,#F5B800)}
+label{font-size:13px;font-weight:600;display:block;margin:12px 0 4px}
+input,select,textarea{width:100%;padding:12px;border:1.5px solid #e6dccb;border-radius:12px;font:inherit;font-size:15px;background:#fffdf8}
+.row{display:flex;gap:10px}.row>div{flex:1}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:15px;font:inherit;font-weight:700;font-size:16px;cursor:pointer;margin-top:16px;background:#E91E8C;color:#fff}
+.btn.y{background:#F5B800;color:#1E1B2E}.btn.g{background:#fff;color:#1E1B2E;border:1.5px solid #1E1B2E}
+.btn:disabled{opacity:.6}
+.chk{display:flex;gap:8px;font-size:12px;color:#5A566B;margin-top:12px;align-items:flex-start}.chk input{width:auto;margin-top:3px}
+.drop{border:2.5px dashed #E91E8C;border-radius:16px;padding:26px 14px;text-align:center;cursor:pointer;background:#fff0f8}
+.drop b{font-size:17px}.drop small{display:block;color:#5A566B;margin-top:4px}
+#prev{max-width:100%;border-radius:12px;margin-top:10px;display:none}
+.mais{font-size:13px;color:#7B5CD6;cursor:pointer;margin-top:12px;font-weight:600}
+.ver{border-radius:16px;padding:16px;color:#fff;margin-bottom:12px}.ver h2{margin:0 0 6px;font-size:21px}.ver p{margin:0;font-size:14px}
+.cabe{background:#14A39A}.talvez{background:#F5B800;color:#1E1B2E}.nao_cabe{background:#C0392B}
+.box{background:#FFF6E5;border-radius:12px;padding:14px;font-size:14px;white-space:pre-wrap;line-height:1.55;text-align:justify}
+h3{font-size:15px;margin:16px 0 6px;color:#E91E8C}
+.err{background:#fde8e8;color:#C0392B;padding:12px;border-radius:12px;font-size:14px;margin-top:12px;display:none}
+.load{text-align:center;padding:30px 10px}.sp{width:46px;height:46px;border:5px solid #f3d6e6;border-top-color:#E91E8C;border-radius:50%;animation:r 1s linear infinite;margin:0 auto 12px}@keyframes r{to{transform:rotate(360deg)}}
+.cta{background:#1E1B2E;color:#fff;border-radius:18px;padding:20px;text-align:center}.cta a{color:#F5B800;font-weight:700}
+.foot{text-align:center;font-size:12px;color:#5A566B;margin-top:16px}
+.hide{display:none}ul{margin:6px 0;padding-left:20px;font-size:14px}
+</style></head><body>
+<div class="top"><div class="k">PODPRÔ · GRATUITO · QUALQUER CONCURSO</div><h1>Central de Recursos</h1><p>Mande a foto da questão. A IA diz se cabe recurso e já entrega o texto pronto.</p></div>
+<div class="wrap">
+
+<div class="card" id="s1">
+ <div class="steps"><span class="on"></span><span></span><span></span></div>
+ <b>1. Cadastro rápido</b>
+ <label>Seu nome</label><input id="nome" autocomplete="name">
+ <label>E-mail ou WhatsApp</label><input id="contato" placeholder="seu@email.com ou (16) 99999-9999">
+ <label>Concurso e cargo</label><input id="concurso" placeholder="Ex.: Professor I, São Carlos/SP">
+ <div class="chk"><input type="checkbox" id="ok"><span>Aceito receber conteúdos da Aya Pedagogia por e-mail ou WhatsApp. Sei que a análise é feita por IA, serve como apoio e não substitui minha conferência no edital.</span></div>
+ <button class="btn" id="b1">Entrar</button><div class="err" id="e1"></div>
+</div>
+
+<div class="card hide" id="s2">
+ <div class="steps"><span class="on"></span><span class="on"></span><span></span></div>
+ <b>2. Envie a questão</b>
+ <label class="drop" for="foto"><b>📷 Tirar foto ou enviar print</b><small>Enquadre o enunciado e as alternativas. Se puder, inclua o gabarito.</small></label>
+ <input type="file" id="foto" accept="image/*" class="hide"><img id="prev" alt="">
+ <label>Banca</label>
+ <select id="banca"><option value="">Selecione (opcional)</option><option>INDEPAC</option><option>Vunesp</option><option>FGV</option><option>Cebraspe</option><option>FCC</option><option>Avança SP</option><option>Instituto Mais</option><option>IBFC</option><option>Consulplan</option><option>Outra</option></select>
+ <div class="mais" id="tg">+ Informar alternativa marcada e gabarito (opcional)</div>
+ <div class="hide" id="extra">
+  <div class="row"><div><label>Marquei</label><select id="marcada"><option value="">-</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option></select></div>
+  <div><label>Gabarito da banca</label><select id="gab"><option value="">-</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option></select></div></div>
+  <label>Limite de caracteres do sistema (se houver)</label><input id="lim" inputmode="numeric" placeholder="Ex.: 3000">
+ </div>
+ <button class="btn" id="b2" disabled>Analisar questão</button><div class="err" id="e2"></div>
+ <div class="foot" id="rest"></div>
+</div>
+
+<div class="card hide" id="sl"><div class="load"><div class="sp"></div><b>Analisando a questão...</b><br><small>Leva uns 20 segundos.</small></div></div>
+
+<div class="hide" id="s3">
+ <div class="ver" id="ver"><h2 id="vt"></h2><p id="vm"></p></div>
+ <div class="card" id="crec">
+  <h3>Recurso pronto para colar</h3><div class="box" id="rec"></div>
+  <button class="btn y" id="cp">Copiar recurso</button>
+  <div class="foot" id="cc"></div>
+ </div>
+ <div class="card"><h3>Questão lida pela IA</h3><div class="box" id="q"></div><div id="alt" class="foot"></div>
+  <h3>Antes de enviar</h3><ul id="dic"></ul>
+  <ul><li>Envie só pelo sistema indicado no edital e dentro do prazo.</li><li>Confira no capítulo de recursos do seu edital as regras e o limite de caracteres.</li><li>Preencha o número da questão e não se identifique no texto.</li></ul>
+  <button class="btn g" id="nova">Analisar outra questão</button></div>
+ <div class="cta"><b>Quer passar no próximo?</b><br><small>Trilhas de estudo por edital, aulas e simulados comentados.</small><br><br><a href="https://www.institutoaya.com" target="_blank">Conheça as Trilhas PodPrô</a> · <a href="https://www.instagram.com/institutoaya" target="_blank">@institutoaya</a></div>
+</div>
+
+<div class="foot">Criado por Ma. Marlene Britto · Aya Pedagogia · institutoaya.com<br>Ferramenta de apoio com IA. Não envie dados pessoais nas fotos.</div>
+</div>
+<script>
+var API='https://project-lfk7g.vercel.app/api/recurso';
+var st={};function g(i){return document.getElementById(i)}
+function sv(k,v){try{localStorage.setItem(k,v)}catch(e){}}function ld(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function show(id){['s1','s2','sl','s3'].forEach(function(x){g(x).classList.toggle('hide',x!==id)});window.scrollTo(0,0)}
+function err(id,m){var e=g(id);e.textContent=m;e.style.display=m?'block':'none'}
+async function post(b){var r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});var j=await r.json().catch(function(){return{}});if(!r.ok)throw new Error(j.error||'Algo deu errado. Tente de novo.');return j}
+if(ld('pp_rec_id')){show('s2')}
+g('b1').onclick=async function(){err('e1','');var n=g('nome').value.trim(),c=g('contato').value.trim();
+ if(!n||!c)return err('e1','Preencha nome e e-mail ou WhatsApp.');
+ if(!/@/.test(c)&&c.replace(/\D/g,'').length<10)return err('e1','Digite um e-mail válido ou o WhatsApp com DDD.');
+ if(!g('ok').checked)return err('e1','Marque a caixa de aceite para continuar.');
+ this.disabled=true;this.textContent='Entrando...';
+ try{var j=await post({acao:'lead',nome:n,contato:c,concurso:g('concurso').value.trim(),consent:true});sv('pp_rec_id',j.id);show('s2')}catch(e){err('e1',e.message)}
+ this.disabled=false;this.textContent='Entrar'};
+g('tg').onclick=function(){g('extra').classList.toggle('hide')};
+g('foto').onchange=function(){var f=this.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){var im=new Image();im.onload=function(){var M=1600,w=im.width,h=im.height,s=Math.min(1,M/Math.max(w,h));var c=document.createElement('canvas');c.width=w*s;c.height=h*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);var d=c.toDataURL('image/jpeg',.85);st.img=d.split(',')[1];g('prev').src=d;g('prev').style.display='block';g('b2').disabled=false};im.src=rd.result};rd.readAsDataURL(f)};
+g('b2').onclick=async function(){err('e2','');show('sl');
+ try{var j=await post({acao:'analisar',id:ld('pp_rec_id'),imagem:st.img,mime:'image/jpeg',banca:g('banca').value,marcada:g('marcada').value,gabarito:g('gab').value,limite:g('lim').value});res(j)}
+ catch(e){show('s2');err('e2',e.message);if(/cadastro/.test(e.message)){try{localStorage.removeItem('pp_rec_id')}catch(x){}show('s1')}}};
+function res(j){var T={cabe:'✅ Cabe recurso',talvez:'🟡 Talvez caiba recurso',nao_cabe:'❌ Não cabe recurso'};
+ g('ver').className='ver '+(j.veredito||'talvez');g('vt').textContent=T[j.veredito]||T.talvez;g('vm').textContent=j.motivo||'';
+ var temRec=j.recurso&&j.veredito!=='nao_cabe';g('crec').classList.toggle('hide',!temRec);
+ var rt=(j.recurso||'').replace(/\s*(PEDIDO|FUNDAMENTAÇÃO|REFERÊNCIAS):/g,'\n\n$1:').trim();j.recurso=rt;g('rec').textContent=rt;g('cc').textContent=temRec?(j.recurso.length+' caracteres'+(j.tipo_pedido?' · Pedido: '+j.tipo_pedido:'')):'';
+ g('q').textContent=j.questao||'';g('alt').textContent=j.alternativa_correta?'Alternativa correta segundo a análise: '+j.alternativa_correta:'';
+ g('dic').innerHTML='';(j.dicas||[]).forEach(function(d){var li=document.createElement('li');li.textContent=d;g('dic').appendChild(li)});
+ g('rest').textContent=typeof j.restantes==='number'?('Análises restantes hoje: '+j.restantes):'';show('s3')}
+g('cp').onclick=function(){var t=g('rec').textContent,b=this;function ok(){b.textContent='Copiado! ✔';setTimeout(function(){b.textContent='Copiar recurso'},2000)}
+ if(navigator.clipboard)navigator.clipboard.writeText(t).then(ok,fb);else fb();function fb(){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(e){}a.remove()}};
+g('nova').onclick=function(){st.img=null;g('prev').style.display='none';g('foto').value='';g('b2').disabled=true;show('s2')};
+</script></body></html>
