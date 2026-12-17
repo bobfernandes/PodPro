@@ -76,10 +76,10 @@ Dados informados pela candidata: banca: ${banca || 'não informada'}; alternativ
 ${REGRAS}
 
 Tarefa:
-1. Transcreva a questão de forma fiel e resumida.
+1. Resuma em uma ou duas frases, com suas palavras, o tema e o comando da questão (não copie o texto da prova).
 2. Resolva a questão com base na literatura pedagógica e na legislação educacional brasileira, e diga qual alternativa está correta.
 3. Decida se cabe recurso: "cabe" (há motivo forte e fundamentável), "talvez" (há argumento, mas a chance é menor) ou "nao_cabe" (o gabarito está correto). Seja honesta: se o gabarito estiver certo, diga que não cabe e explique por quê, de forma acolhedora.
-4. Se for "cabe" ou "talvez", redija o recurso pronto para colar no sistema da banca, em português formal, em primeira pessoa do plural ou impessoal, sem identificar a candidata, com: identificação da questão (deixe "Questão nº ___"), argumentação, fundamentação com referências bibliográficas reais (autor, obra, ano; artigo de lei quando houver) e pedido final claro. Respeite o limite de caracteres se informado. Não invente citações literais nem números de página: cite obra e autor, e só use página se tiver certeza.
+4. Se for "cabe" ou "talvez", redija o recurso pronto para colar no sistema da banca, em português formal, em primeira pessoa do plural ou impessoal, sem identificar a candidata, com: identificação da questão (deixe "Questão nº ___"), argumentação, fundamentação com referências bibliográficas reais (autor, obra, ano; artigo de lei quando houver) e pedido final claro. Respeite o limite de caracteres se informado. Escreva o recurso com suas próprias palavras, sem copiar trechos longos da prova ou de livros. Não invente citações literais nem números de página: cite obra e autor, e só use página se tiver certeza.
 5. Dê até 3 dicas curtas de envio.
 Nunca use travessão (—). Responda somente no JSON pedido.`;
 
@@ -106,33 +106,37 @@ Nunca use travessão (—). Responda somente no JSON pedido.`;
   };
 
   const MODELOS = [MODELO, 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3.7-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-flash-lite-latest'];
-  let r = null, det = '';
+  let out = null, det = '';
   for (const m of MODELOS) {
+    let r;
     try {
       r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
         body: JSON.stringify(body)
       });
-    } catch (e) { r = null; det = String(e); continue; }
-    if (r.ok) break;
-    det = r.status + ' ' + (await r.text()).slice(0, 200);
-    console.error('gemini', m, det);
-    if (![400, 403, 429, 500, 503, 404].includes(r.status)) break;
+    } catch (e) { det = String(e); continue; }
+    if (!r.ok) {
+      det = r.status + ' ' + (await r.text()).slice(0, 200);
+      console.error('gemini', m, det);
+      if (![400, 403, 404, 429, 500, 503].includes(r.status)) break;
+      continue;
+    }
+    const j = await r.json();
+    const cand = j?.candidates?.[0];
+    const txt = (cand?.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join('');
+    try {
+      const a = txt.indexOf('{'), b = txt.lastIndexOf('}');
+      out = JSON.parse(txt.slice(a, b + 1));
+      break;
+    } catch (e) {
+      det = 'parse ' + (cand?.finishReason || '');
+      console.error('parse', m, cand?.finishReason, txt.slice(0, 300));
+    }
   }
-  if (!r || !r.ok) {
+  if (!out) {
     const cheio = /429|503/.test(det);
-    return res.status(503).json({ error: cheio ? 'A IA está muito procurada agora. Tente de novo em 1 minuto.' : 'A IA não conseguiu ler a questão. Tente outra foto.' });
-  }
-  const j = await r.json();
-  const txt = (j?.candidates?.[0]?.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join('');
-  let out;
-  try {
-    const a = txt.indexOf('{'), b = txt.lastIndexOf('}');
-    out = JSON.parse(txt.slice(a, b + 1));
-  } catch (e) {
-    console.error('parse', j?.candidates?.[0]?.finishReason, txt.slice(0, 500));
-    return res.status(502).json({ error: 'Não consegui ler a questão. Envie uma foto mais nítida.' });
+    return res.status(503).json({ error: cheio ? 'A IA está muito procurada agora. Tente de novo em 1 minuto.' : 'Não consegui analisar esta questão. Tente uma foto mais nítida, só com a questão.' });
   }
 
   try { await salvar(l.id, Object.assign({}, l.data, { dia: d, usosDia: usos + 1, totalUsos: (l.data.totalUsos || 0) + 1 })); } catch (e) { console.error(e); }
