@@ -78,7 +78,7 @@ ${REGRAS}
 Tarefa:
 1. Resuma em uma ou duas frases, com suas palavras, o tema e o comando da questão (não copie o texto da prova).
 2. Resolva a questão com base na literatura pedagógica e na legislação educacional brasileira, e diga qual alternativa está correta.
-3. Decida se cabe recurso: "cabe" (há motivo forte e fundamentável), "talvez" (há argumento, mas a chance é menor) ou "nao_cabe" (o gabarito está correto). Seja honesta: se o gabarito estiver certo, diga que não cabe e explique por quê, de forma acolhedora.
+3. Se o gabarito preliminar não foi informado nem aparece na imagem, NÃO presuma que a banca acertou: use veredito "talvez", diga no motivo qual alternativa está correta e que, se o gabarito da banca for outro, cabe recurso; e redija o recurso defendendo a alternativa correta. Nos demais casos, decida se cabe recurso: "cabe" (há motivo forte e fundamentável), "talvez" (há argumento, mas a chance é menor) ou "nao_cabe" (o gabarito está correto). Seja honesta: se o gabarito estiver certo, diga que não cabe e explique por quê, de forma acolhedora.
 4. Se for "cabe" ou "talvez", redija o recurso pronto para colar no sistema da banca, em português formal e impessoal, sem identificar a candidata, nesta estrutura (use os rótulos):
 QUESTÃO: nº ___ (deixe a lacuna)
 PEDIDO: anulação da questão OU alteração do gabarito de X para Y.
