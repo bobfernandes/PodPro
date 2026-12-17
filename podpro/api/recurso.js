@@ -1,7 +1,26 @@
 // Central de Recursos PodPrô: cadastro de lead + análise de questão por foto (Gemini)
-const { createClient } = require('@supabase/supabase-js');
-
-const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_KEY);
+// Leads gravados na coleção LeadsRecursos do site Wix (institutoaya.com)
+const WIX_SITE = process.env.WIX_SITE_ID || '7c56e863-c389-46ab-9ec7-d0322c4588ea';
+const COL = 'LeadsRecursos';
+async function wix(path, body) {
+  const r = await fetch('https://www.wixapis.com/wix-data/v2/items/' + path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: process.env.WIX_API_KEY, 'wix-site-id': WIX_SITE },
+    body: JSON.stringify(Object.assign({ dataCollectionId: COL }, body))
+  });
+  if (!r.ok) throw new Error('wix ' + r.status + ' ' + (await r.text()).slice(0, 200));
+  return r.json();
+}
+async function buscar(filtro) {
+  const j = await wix('query', { query: { filter: filtro, paging: { limit: 1 } } });
+  return (j.dataItems || [])[0] || null;
+}
+async function salvar(id, data) {
+  const item = { data };
+  if (id) { item.id = id; data._id = id; }
+  const j = await wix('save', { dataItem: item });
+  return j.dataItem;
+}
 const MODELO = process.env.GEMINI_MODEL || 'gemini-flash-latest';
 const LIMITE_DIA = 3;
 
@@ -23,28 +42,30 @@ async function lead(req, res) {
   if (!nome || !contato || !consent)
     return res.status(400).json({ error: 'Preencha nome, e-mail ou WhatsApp e aceite o aviso.' });
   const c = String(contato).trim().toLowerCase().slice(0, 120);
-  const { data: existe } = await supabase.from('leads_recursos').select('id').eq('contato', c).maybeSingle();
-  if (existe) {
-    await supabase.from('leads_recursos').update({ nome, concurso, ultimo_acesso: new Date().toISOString() }).eq('id', existe.id);
-    return res.status(200).json({ ok: true, id: existe.id });
+  try {
+    const ex = await buscar({ contato: c });
+    const d = ex ? ex.data : {};
+    const it = await salvar(ex && ex.id, Object.assign({}, d, {
+      title: String(nome).slice(0, 120), contato: c,
+      concurso: String(concurso || d.concurso || '').slice(0, 160), consent: true,
+      usosDia: d.usosDia || 0, totalUsos: d.totalUsos || 0, dia: d.dia || ''
+    }));
+    return res.status(200).json({ ok: true, id: it.id });
+  } catch (e) {
+    console.error(e);
+    return res.status(500).json({ error: 'Não foi possível concluir o cadastro.' });
   }
-  const { data, error } = await supabase
-    .from('leads_recursos')
-    .insert({ nome: String(nome).slice(0, 120), contato: c, concurso: String(concurso || '').slice(0, 160), consent: true })
-    .select('id')
-    .single();
-  if (error) return res.status(500).json({ error: 'Não foi possível concluir o cadastro.' });
-  return res.status(201).json({ ok: true, id: data.id });
 }
 
 async function analisar(req, res) {
   const { id, imagem, mime, banca, marcada, gabarito, limite, obs } = req.body || {};
   if (!id || !imagem) return res.status(400).json({ error: 'Envie a foto da questão.' });
 
-  const { data: l } = await supabase.from('leads_recursos').select('id, dia, usos_dia').eq('id', id).maybeSingle();
+  let l;
+  try { l = await buscar({ _id: String(id) }); } catch (e) { console.error(e); return res.status(500).json({ error: 'Erro ao verificar o cadastro. Tente de novo.' }); }
   if (!l) return res.status(401).json({ error: 'Faça o cadastro rápido para usar.' });
   const d = hoje();
-  const usos = l.dia === d ? l.usos_dia || 0 : 0;
+  const usos = l.data.dia === d ? l.data.usosDia || 0 : 0;
   if (usos >= LIMITE_DIA)
     return res.status(429).json({ error: `Você já usou as ${LIMITE_DIA} análises de hoje. Volte amanhã!` });
 
@@ -100,7 +121,7 @@ Nunca use travessão (—). Responda somente no JSON pedido.`;
   let out;
   try { out = JSON.parse(txt); } catch (e) { return res.status(502).json({ error: 'Não consegui ler a questão. Envie uma foto mais nítida.' }); }
 
-  await supabase.from('leads_recursos').update({ dia: d, usos_dia: usos + 1, ultimo_acesso: new Date().toISOString() }).eq('id', id);
+  try { await salvar(l.id, Object.assign({}, l.data, { dia: d, usosDia: usos + 1, totalUsos: (l.data.totalUsos || 0) + 1 })); } catch (e) { console.error(e); }
   out.restantes = LIMITE_DIA - usos - 1;
   return res.status(200).json(out);
 }
