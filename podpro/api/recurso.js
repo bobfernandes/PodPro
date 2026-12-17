@@ -161,14 +161,14 @@ O motivo deve ser coerente com o veredito (não diga que cabe e depois que não 
 }
 
 
-async function gemini(parts, schema, maxMs) {
-  const MODELOS = ['gemini-3.5-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
+async function gemini(parts, schema, maxMs, lista, porModelo) {
+  const MODELOS = lista || ['gemini-3.5-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
   const inicio = Date.now();
   let det = '';
   for (const m of MODELOS) {
     if (Date.now() - inicio > (maxMs || 40000)) break;
     const ctl = new AbortController();
-    const tm = setTimeout(() => ctl.abort(), 30000);
+    const tm = setTimeout(() => ctl.abort(), porModelo || 30000);
     const gc = { temperature: 0.2, maxOutputTokens: 8192, responseMimeType: 'application/json', responseSchema: schema };
     if (!m.includes('lite')) gc.thinkingConfig = { thinkingLevel: 'low' };
     let r;
@@ -215,7 +215,7 @@ Ignore questões cortadas pela metade. Não copie o texto da prova. Responda só
     numero: { type: 'INTEGER' }, materia: { type: 'STRING' }, tema: { type: 'STRING' }, resposta: { type: 'STRING' },
     confianca: { type: 'STRING', enum: ['alta', 'media', 'baixa'] }, marcada: { type: 'STRING' }, obs: { type: 'STRING' } },
     required: ['numero', 'resposta', 'confianca'] } } }, required: ['questoes'] };
-  const g = await gemini([{ text: prompt }, { inline_data: { mime_type: mime || 'image/jpeg', data: imagem } }], schema, 40000);
+  const g = await gemini([{ text: prompt }, { inline_data: { mime_type: mime || 'image/jpeg', data: imagem } }], schema, 30000, ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-flash-lite-latest'], 26000);
   if (!g.ok) return res.status(503).json({ error: g.erro === 'cheio' ? 'A IA está muito procurada agora. Tente esta foto de novo em 1 minuto.' : 'Não consegui ler esta foto. Tente outra mais nítida e bem iluminada.' });
   try { await salvar(l.id, Object.assign({}, l.data, { cadDia: d, cadFotos: fotos + 1, cadTotal: (l.data.cadTotal || 0) + 1 })); } catch (e) { console.error(e); }
   const out = g.ok; out.fotosRestantes = LIMITE_FOTOS - fotos - 1;
