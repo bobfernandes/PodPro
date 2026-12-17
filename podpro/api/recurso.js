@@ -110,14 +110,14 @@ Nunca use travessão (—). Responda somente no JSON pedido.`;
     }
   };
 
-  const MODELOS = ['gemini-3.6-flash', 'gemini-3.5-flash', MODELO, 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
+  const MODELOS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-flash-lite-latest', 'gemini-3.6-flash'];
   const inicio = Date.now();
   let out = null, det = '';
   for (const m of MODELOS) {
-    if (Date.now() - inicio > 45000) break;
+    if (Date.now() - inicio > 40000) break;
     let r;
     const ctl = new AbortController();
-    const tm = setTimeout(() => ctl.abort(), 22000);
+    const tm = setTimeout(() => ctl.abort(), 28000);
     try {
       r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
         method: 'POST', signal: ctl.signal,
