@@ -79,7 +79,12 @@ Tarefa:
 1. Resuma em uma ou duas frases, com suas palavras, o tema e o comando da questão (não copie o texto da prova).
 2. Resolva a questão com base na literatura pedagógica e na legislação educacional brasileira, e diga qual alternativa está correta.
 3. Decida se cabe recurso: "cabe" (há motivo forte e fundamentável), "talvez" (há argumento, mas a chance é menor) ou "nao_cabe" (o gabarito está correto). Seja honesta: se o gabarito estiver certo, diga que não cabe e explique por quê, de forma acolhedora.
-4. Se for "cabe" ou "talvez", redija o recurso pronto para colar no sistema da banca, em português formal, em primeira pessoa do plural ou impessoal, sem identificar a candidata, com: identificação da questão (deixe "Questão nº ___"), argumentação, fundamentação com referências bibliográficas reais (autor, obra, ano; artigo de lei quando houver) e pedido final claro. Respeite o limite de caracteres se informado. Escreva o recurso com suas próprias palavras, sem copiar trechos longos da prova ou de livros. Não invente citações literais nem números de página: cite obra e autor, e só use página se tiver certeza.
+4. Se for "cabe" ou "talvez", redija o recurso pronto para colar no sistema da banca, em português formal e impessoal, sem identificar a candidata, nesta estrutura (use os rótulos):
+QUESTÃO: nº ___ (deixe a lacuna)
+PEDIDO: anulação da questão OU alteração do gabarito de X para Y.
+FUNDAMENTAÇÃO: 2 a 4 parágrafos curtos, com argumentação lógica que mostre por que o gabarito está errado ou por que a questão tem vício (duas corretas, nenhuma correta, ambiguidade, conteúdo fora do edital).
+REFERÊNCIAS: 1 a 3 referências em formato ABNT simples.
+Regras de fonte: prefira legislação (Constituição Federal, LDB 9.394/1996, ECA, BNCC, DCNEI, LBI) e documentos oficiais citando artigo; cite livro só quando tiver certeza absoluta do autor e do título exato; nunca invente página, edição ou citação literal. Revise a ortografia. Respeite o limite de caracteres se informado. Escreva com suas próprias palavras, sem copiar trechos longos da prova ou de livros.
 5. Dê até 3 dicas curtas de envio.
 Nunca use travessão (—). Responda somente no JSON pedido.`;
 
@@ -105,14 +110,14 @@ Nunca use travessão (—). Responda somente no JSON pedido.`;
     }
   };
 
-  const MODELOS = ['gemini-3.5-flash-lite', 'gemini-3.6-flash', MODELO, 'gemini-3.1-flash-lite', 'gemini-flash-lite-latest'];
+  const MODELOS = ['gemini-3.6-flash', 'gemini-3.5-flash', MODELO, 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
   const inicio = Date.now();
   let out = null, det = '';
   for (const m of MODELOS) {
     if (Date.now() - inicio > 45000) break;
     let r;
     const ctl = new AbortController();
-    const tm = setTimeout(() => ctl.abort(), 25000);
+    const tm = setTimeout(() => ctl.abort(), 22000);
     try {
       r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
         method: 'POST', signal: ctl.signal,
