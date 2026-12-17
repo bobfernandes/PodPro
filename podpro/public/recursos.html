@@ -54,12 +54,10 @@ h3{font-size:15px;margin:16px 0 6px;color:#E91E8C}
  <input type="file" id="foto" accept="image/*" class="hide"><img id="prev" alt="">
  <label>Banca</label>
  <select id="banca"><option value="">Selecione (opcional)</option><option>INDEPAC</option><option>Vunesp</option><option>FGV</option><option>Cebraspe</option><option>FCC</option><option>Avança SP</option><option>Instituto Mais</option><option>IBFC</option><option>Consulplan</option><option>Outra</option></select>
- <div class="mais" id="tg">+ Informar alternativa marcada e gabarito (opcional)</div>
- <div class="hide" id="extra">
-  <div class="row"><div><label>Marquei</label><select id="marcada"><option value="">-</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option></select></div>
-  <div><label>Gabarito da banca</label><select id="gab"><option value="">-</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option></select></div></div>
-  <label>Limite de caracteres do sistema (se houver)</label><input id="lim" inputmode="numeric" placeholder="Ex.: 3000">
- </div>
+ <div class="row"><div><label>Gabarito da banca</label><select id="gab"><option value="">Não sei</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option></select></div>
+ <div><label>Eu marquei</label><select id="marcada"><option value="">-</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option></select></div></div>
+ <div class="mais" id="tg">+ Limite de caracteres do sistema (opcional)</div>
+ <div class="hide" id="extra"><input id="lim" inputmode="numeric" placeholder="Ex.: 3000"></div>
  <button class="btn" id="b2" disabled>Analisar questão</button><div class="err" id="e2"></div>
  <div class="foot" id="rest"></div>
 </div>
