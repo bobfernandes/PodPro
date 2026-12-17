@@ -104,21 +104,24 @@ Nunca use travessão (—). Responda somente no JSON pedido.`;
     }
   };
 
-  let r;
-  try {
-    r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODELO}:generateContent`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
-      body: JSON.stringify(body)
-    });
-  } catch (e) {
-    return res.status(502).json({ error: 'A IA não respondeu. Tente de novo em instantes.' });
+  const MODELOS = [MODELO, 'gemini-2.5-flash', 'gemini-flash-lite-latest', 'gemini-2.5-flash-lite'];
+  let r = null, det = '';
+  for (const m of MODELOS) {
+    try {
+      r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
+        body: JSON.stringify(body)
+      });
+    } catch (e) { r = null; det = String(e); continue; }
+    if (r.ok) break;
+    det = r.status + ' ' + (await r.text()).slice(0, 200);
+    console.error('gemini', m, det);
+    if (![429, 500, 503, 404].includes(r.status)) break;
   }
-  if (r.status === 429) return res.status(503).json({ error: 'Muita gente usando agora. Tente de novo mais tarde.' });
-  if (!r.ok) {
-    const det = (await r.text()).slice(0, 300);
-    console.error('gemini', r.status, det);
-    return res.status(502).json({ error: 'A IA não conseguiu ler a questão. Tente outra foto.', detalhe: r.status + ' ' + det.replace(/AIza[\w-]+/g, '') });
+  if (!r || !r.ok) {
+    const cheio = /429|503/.test(det);
+    return res.status(503).json({ error: cheio ? 'A IA está muito procurada agora. Tente de novo em 1 minuto.' : 'A IA não conseguiu ler a questão. Tente outra foto.' });
   }
   const j = await r.json();
   const txt = j?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
