@@ -206,8 +206,8 @@ Para CADA questão de múltipla escolha completamente visível na foto:
 - numero: o número da questão (inteiro);
 - materia: a disciplina provável (ex.: Língua Portuguesa, Matemática, Conhecimentos Pedagógicos, Legislação, Informática, Conhecimentos Gerais);
 - tema: tema em até 8 palavras, com suas palavras;
-- resposta: a letra da alternativa correta que você calcula, resolvendo a questão com cuidado (em Matemática, faça a conta);
-- confianca: "alta", "media" ou "baixa" (baixa se a foto estiver ilegível, se faltar texto-base, se houver duas plausíveis);
+- resposta: a letra da alternativa correta que VOCÊ calcula, resolvendo a questão com cuidado e de forma independente: IGNORE totalmente a marcação da candidata ao decidir (ela pode ter errado). Analise cada alternativa antes de escolher. Em Matemática, faça a conta. Em Língua Portuguesa, aplique a norma-padrão e o Acordo Ortográfico vigente (ex.: "ideia" e "assembleia" não têm mais acento) e confira se o termo citado como destacado está mesmo destacado;
+- confianca: "alta", "media" ou "baixa" (baixa se a foto estiver ilegível, se faltar texto-base, se houver duas plausíveis ou vício na questão; em Língua Portuguesa e Matemática, use no máximo "media");
 - marcada: a letra que a candidata marcou à caneta/lápis no caderno (X, círculo, risco), ou "" se não houver marca visível;
 - obs: até 15 palavras, só se houver algo relevante (ex.: possível questão anulável, texto-base em outra página).
 Ignore questões cortadas pela metade. Não copie o texto da prova. Responda só no JSON.`;
