@@ -73,9 +73,13 @@ async function analisar(req, res) {
 Analise a questão na imagem (enunciado, alternativas e, se houver, o gabarito).
 Dados informados pela candidata: banca: ${banca || 'não informada'}; alternativa marcada: ${marcada || 'não informada'}; gabarito preliminar: ${gabarito || 'veja a imagem ou não informado'}; limite de caracteres do sistema da banca: ${limite || 'não informado'}; observação: ${obs || 'nenhuma'}.
 
+MOTIVO APONTADO PELA CANDIDATA (leve muito a sério e confira na imagem): ${obs ? obs.slice(0, 1500) : 'não informado'}
+
 ${REGRAS}
 
-Tarefa:
+Tarefa (antes de tudo, faça uma checagem formal da questão):
+0. Verifique vícios de forma, que costumam anular questões: o enunciado ou a alternativa fala em "termo destacado", "em negrito" ou "sublinhado" e o termo NÃO está destacado na imagem (ou o destaque está em outra palavra); trecho citado diferente do texto-base; alternativas repetidas; erro de digitação que muda o sentido; enunciado que pede "correta" mas há duas ou nenhuma; conteúdo fora do edital. Se encontrar vício, isso pesa a favor de ANULAÇÃO.
+
 1. Resuma em uma ou duas frases, com suas palavras, o tema e o comando da questão (não copie o texto da prova).
 2. Resolva a questão com base na literatura pedagógica e na legislação educacional brasileira, e diga qual alternativa está correta.
 3. Se o gabarito preliminar não foi informado nem aparece na imagem, NÃO presuma que a banca acertou: use veredito "talvez", diga no motivo qual alternativa está correta e que, se o gabarito da banca for outro, cabe recurso; e redija o recurso defendendo a alternativa correta. Nos demais casos, decida se cabe recurso: "cabe" (há motivo forte e fundamentável), "talvez" (há argumento, mas a chance é menor) ou "nao_cabe" (o gabarito está correto). Seja honesta: se o gabarito estiver certo, diga que não cabe e explique por quê, de forma acolhedora.
