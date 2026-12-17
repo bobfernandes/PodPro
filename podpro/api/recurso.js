@@ -1,0 +1,118 @@
+// Central de Recursos PodPrô: cadastro de lead + análise de questão por foto (Gemini)
+const { createClient } = require('@supabase/supabase-js');
+
+const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_KEY);
+const MODELO = process.env.GEMINI_MODEL || 'gemini-flash-latest';
+const LIMITE_DIA = 3;
+
+const REGRAS = `Regras gerais de recurso em concursos públicos no Brasil (valem para quase todas as bancas):
+- um recurso por questão, individual;
+- fundamentação lógica e consistente, citando a fonte (obra, autor, ano, página ou artigo de lei), de preferência da bibliografia do edital;
+- pedido claro: ANULAÇÃO da questão ou ALTERAÇÃO do gabarito para a alternativa X;
+- linguagem técnica e respeitosa, sem ironia, sem desabafo e sem identificação do candidato no corpo do texto;
+- sem pedir revisão de nota ou "recurso de recurso".
+Motivos que costumam justificar recurso: duas ou mais alternativas corretas; nenhuma alternativa correta; gabarito contrário à bibliografia indicada; enunciado ambíguo, com erro material ou que induz a erro; conteúdo fora do edital.
+Motivos que NÃO justificam: discordar da interpretação sem fonte; alegar que a questão era difícil; erro de marcação do candidato.`;
+
+function hoje() {
+  return new Date(Date.now() - 3 * 3600 * 1000).toISOString().slice(0, 10);
+}
+
+async function lead(req, res) {
+  const { nome, contato, concurso, consent } = req.body || {};
+  if (!nome || !contato || !consent)
+    return res.status(400).json({ error: 'Preencha nome, e-mail ou WhatsApp e aceite o aviso.' });
+  const c = String(contato).trim().toLowerCase().slice(0, 120);
+  const { data: existe } = await supabase.from('leads_recursos').select('id').eq('contato', c).maybeSingle();
+  if (existe) {
+    await supabase.from('leads_recursos').update({ nome, concurso, ultimo_acesso: new Date().toISOString() }).eq('id', existe.id);
+    return res.status(200).json({ ok: true, id: existe.id });
+  }
+  const { data, error } = await supabase
+    .from('leads_recursos')
+    .insert({ nome: String(nome).slice(0, 120), contato: c, concurso: String(concurso || '').slice(0, 160), consent: true })
+    .select('id')
+    .single();
+  if (error) return res.status(500).json({ error: 'Não foi possível concluir o cadastro.' });
+  return res.status(201).json({ ok: true, id: data.id });
+}
+
+async function analisar(req, res) {
+  const { id, imagem, mime, banca, marcada, gabarito, limite, obs } = req.body || {};
+  if (!id || !imagem) return res.status(400).json({ error: 'Envie a foto da questão.' });
+
+  const { data: l } = await supabase.from('leads_recursos').select('id, dia, usos_dia').eq('id', id).maybeSingle();
+  if (!l) return res.status(401).json({ error: 'Faça o cadastro rápido para usar.' });
+  const d = hoje();
+  const usos = l.dia === d ? l.usos_dia || 0 : 0;
+  if (usos >= LIMITE_DIA)
+    return res.status(429).json({ error: `Você já usou as ${LIMITE_DIA} análises de hoje. Volte amanhã!` });
+
+  const prompt = `Você é especialista em concursos públicos de Pedagogia e Educação no Brasil e redige recursos para bancas.
+Analise a questão na imagem (enunciado, alternativas e, se houver, o gabarito).
+Dados informados pela candidata: banca: ${banca || 'não informada'}; alternativa marcada: ${marcada || 'não informada'}; gabarito preliminar: ${gabarito || 'veja a imagem ou não informado'}; limite de caracteres do sistema da banca: ${limite || 'não informado'}; observação: ${obs || 'nenhuma'}.
+
+${REGRAS}
+
+Tarefa:
+1. Transcreva a questão de forma fiel e resumida.
+2. Resolva a questão com base na literatura pedagógica e na legislação educacional brasileira, e diga qual alternativa está correta.
+3. Decida se cabe recurso: "cabe" (há motivo forte e fundamentável), "talvez" (há argumento, mas a chance é menor) ou "nao_cabe" (o gabarito está correto). Seja honesta: se o gabarito estiver certo, diga que não cabe e explique por quê, de forma acolhedora.
+4. Se for "cabe" ou "talvez", redija o recurso pronto para colar no sistema da banca, em português formal, em primeira pessoa do plural ou impessoal, sem identificar a candidata, com: identificação da questão (deixe "Questão nº ___"), argumentação, fundamentação com referências bibliográficas reais (autor, obra, ano; artigo de lei quando houver) e pedido final claro. Respeite o limite de caracteres se informado. Não invente citações literais nem números de página: cite obra e autor, e só use página se tiver certeza.
+5. Dê até 3 dicas curtas de envio.
+Nunca use travessão (—). Responda somente no JSON pedido.`;
+
+  const body = {
+    contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: mime || 'image/jpeg', data: imagem } }] }],
+    generationConfig: {
+      temperature: 0.3,
+      responseMimeType: 'application/json',
+      responseSchema: {
+        type: 'OBJECT',
+        properties: {
+          questao: { type: 'STRING' },
+          alternativa_correta: { type: 'STRING' },
+          veredito: { type: 'STRING', enum: ['cabe', 'talvez', 'nao_cabe'] },
+          motivo: { type: 'STRING' },
+          tipo_pedido: { type: 'STRING' },
+          recurso: { type: 'STRING' },
+          dicas: { type: 'ARRAY', items: { type: 'STRING' } }
+        },
+        required: ['questao', 'veredito', 'motivo']
+      }
+    }
+  };
+
+  let r;
+  try {
+    r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODELO}:generateContent`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
+      body: JSON.stringify(body)
+    });
+  } catch (e) {
+    return res.status(502).json({ error: 'A IA não respondeu. Tente de novo em instantes.' });
+  }
+  if (r.status === 429) return res.status(503).json({ error: 'Muita gente usando agora. Tente de novo mais tarde.' });
+  if (!r.ok) return res.status(502).json({ error: 'A IA não conseguiu ler a questão. Tente outra foto.' });
+  const j = await r.json();
+  const txt = j?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
+  let out;
+  try { out = JSON.parse(txt); } catch (e) { return res.status(502).json({ error: 'Não consegui ler a questão. Envie uma foto mais nítida.' }); }
+
+  await supabase.from('leads_recursos').update({ dia: d, usos_dia: usos + 1, ultimo_acesso: new Date().toISOString() }).eq('id', id);
+  out.restantes = LIMITE_DIA - usos - 1;
+  return res.status(200).json(out);
+}
+
+module.exports = async (req, res) => {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  if (req.method === 'OPTIONS') return res.status(200).end();
+  if (req.method !== 'POST') return res.status(405).json({ error: 'Método não permitido' });
+  const acao = (req.body || {}).acao;
+  if (acao === 'lead') return lead(req, res);
+  if (acao === 'analisar') return analisar(req, res);
+  return res.status(400).json({ error: 'Ação inválida' });
+};
