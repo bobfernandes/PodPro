@@ -87,6 +87,7 @@ Nunca use travessão (—). Responda somente no JSON pedido.`;
     contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: mime || 'image/jpeg', data: imagem } }] }],
     generationConfig: {
       temperature: 0.3,
+      maxOutputTokens: 8192,
       responseMimeType: 'application/json',
       responseSchema: {
         type: 'OBJECT',
@@ -104,7 +105,7 @@ Nunca use travessão (—). Responda somente no JSON pedido.`;
     }
   };
 
-  const MODELOS = [MODELO, 'gemini-2.5-flash', 'gemini-flash-lite-latest', 'gemini-2.5-flash-lite'];
+  const MODELOS = [MODELO, 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3.7-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-flash-lite-latest'];
   let r = null, det = '';
   for (const m of MODELOS) {
     try {
@@ -117,16 +118,22 @@ Nunca use travessão (—). Responda somente no JSON pedido.`;
     if (r.ok) break;
     det = r.status + ' ' + (await r.text()).slice(0, 200);
     console.error('gemini', m, det);
-    if (![429, 500, 503, 404].includes(r.status)) break;
+    if (![400, 403, 429, 500, 503, 404].includes(r.status)) break;
   }
   if (!r || !r.ok) {
     const cheio = /429|503/.test(det);
     return res.status(503).json({ error: cheio ? 'A IA está muito procurada agora. Tente de novo em 1 minuto.' : 'A IA não conseguiu ler a questão. Tente outra foto.' });
   }
   const j = await r.json();
-  const txt = j?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
+  const txt = (j?.candidates?.[0]?.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join('');
   let out;
-  try { out = JSON.parse(txt); } catch (e) { return res.status(502).json({ error: 'Não consegui ler a questão. Envie uma foto mais nítida.' }); }
+  try {
+    const a = txt.indexOf('{'), b = txt.lastIndexOf('}');
+    out = JSON.parse(txt.slice(a, b + 1));
+  } catch (e) {
+    console.error('parse', j?.candidates?.[0]?.finishReason, txt.slice(0, 500));
+    return res.status(502).json({ error: 'Não consegui ler a questão. Envie uma foto mais nítida.' });
+  }
 
   try { await salvar(l.id, Object.assign({}, l.data, { dia: d, usosDia: usos + 1, totalUsos: (l.data.totalUsos || 0) + 1 })); } catch (e) { console.error(e); }
   out.restantes = LIMITE_DIA - usos - 1;
